@@ -33,3 +33,7 @@ migrate-new name:
 
 build:
     @go build -o bin/api ./cmd/api
+
+# Checks the root directory and then run the build all command
+compile-all:
+    @cd "$(git rev-parse --show-toplevel)" && go build ./...
