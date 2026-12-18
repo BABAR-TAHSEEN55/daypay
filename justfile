@@ -1,4 +1,4 @@
-# Pick another service with: just service=auth migrate-up
+
 service := env_var_or_default("SERVICE", "wallet")
 db_url := env_var_or_default("DB_URL", "postgres://payments:payments@localhost:5800/" + service + "?sslmode=disable")
 migrate := "migrate -path db/" + service + "/migrations -database '" + db_url + "'"
@@ -7,13 +7,13 @@ default:
     @just --list
 
 start-docker:
-    @docker-compose up -d
+    @docker compose up -d
 
 stop-docker:
-    @docker-compose down
+    @docker compose down
 
 stats-docker:
-    @docker-compose ps
+    @docker compose ps
 
 # Apply all pending migrations, or N of them: just migrate-up 1
 migrate-up steps="":
@@ -37,3 +37,6 @@ build:
 # Checks the root directory and then run the build all command
 compile-all:
     @cd "$(git rev-parse --show-toplevel)" && go build ./...
+
+db-connect:
+    docker exec -it db-labs psql -U db-labs -d db-labs

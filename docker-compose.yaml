@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:16-alpine
     container_name: payments-db
     environment:
       - POSTGRES_USER=payments
@@ -20,7 +20,7 @@ services:
 
   # NO volume for redis cuz it's either a cache or short lived, so restart is always fine as pg is the source of truth
   redis:
-    image: redis:7-alpine
+    image: redis:8.2-alpine
     container_name: payments-redis
     ports:
       - "6379:6379"
