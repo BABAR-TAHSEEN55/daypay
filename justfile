@@ -39,4 +39,4 @@ compile-all:
     @cd "$(git rev-parse --show-toplevel)" && go build ./...
 
 db-connect:
-    docker exec -it db-labs psql -U db-labs -d db-labs
+    docker exec -it payments-db psql -U payments -d payments

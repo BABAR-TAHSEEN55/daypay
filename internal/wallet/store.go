@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/BABAR-TAHSEEN55/daypay/internal/platform/apperr"
 	walletdb "github.com/BABAR-TAHSEEN55/daypay/internal/wallet/walletdb"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -27,7 +28,9 @@ const (
 
 // All the errors are present in here
 // ErrAccountNotFound is returned when a resource is not found
-var ErrAccountNotFound = errors.New("Wallet: Account not found")
+// var ErrAccountNotFound = errors.New("Wallet: Account not found")
+
+var ErrAccountNotFound = fmt.Errorf("account %w", apperr.ErrNotFound)
 
 // Store is the wallet's data acces layer, often called a repository. It wraps
 // the sqlc queries, and owns the datatbase transactions
