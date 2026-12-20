@@ -23,7 +23,7 @@ services:
     image: redis:8.2-alpine
     container_name: payments-redis
     ports:
-      - "6379:6379"
+      - "6320:6379"
     mem_limit: 512m
 
   nats:
