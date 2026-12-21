@@ -36,3 +36,10 @@ func shortTime(groups []string, a slog.Attr) slog.Attr {
 	}
 	return a
 }
+
+// ParseLevel turns "debug", "info", "warn" or "error" into a slog.Level.
+func ParseLevel(s string) (slog.Level, error) {
+	var l slog.Level
+	err := l.UnmarshalText([]byte(s))
+	return l, err
+}

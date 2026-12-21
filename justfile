@@ -31,9 +31,14 @@ migrate-version:
 migrate-new name:
     @migrate create -ext sql -dir db/{{ service }}/migrations -seq {{ name }}
 
-build:
-    @go build -o bin/api ./cmd/api
+version:= env("VERSION",`git describe --always --dirty`)
 
+# build:
+#     @go build -o bin/api ./cmd/api
+
+run-wallet:
+    @go build -ldflags "-X main.version={{ version }}" -o bin/wallet ./cmd/wallet
+    @WALLET_DATABASE_URL="{{ db_url }}" ./bin/wallet
 # Checks the root directory and then run the build all command
 compile-all:
     @cd "$(git rev-parse --show-toplevel)" && go build ./...
