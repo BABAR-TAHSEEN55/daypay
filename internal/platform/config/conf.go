@@ -28,7 +28,7 @@ func New(lookup func(key string) (string, bool)) *ENV {
 func (e *ENV) get(key string) (string, bool) {
 	v, _ := e.lookup(key)
 	v = strings.TrimSpace(v)
-	return v, v != " "
+	return v, v != ""
 }
 
 func (e *ENV) Invalid(key, problem string) {
