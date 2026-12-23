@@ -7,8 +7,10 @@ import (
 	"math/big"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
+	"github.com/BABAR-TAHSEEN55/daypay/internal/platform/postgres"
 	walletdb "github.com/BABAR-TAHSEEN55/daypay/internal/wallet/walletdb"
 )
 
@@ -82,10 +84,19 @@ func numeric(amount int64) pgtype.Numeric {
 	return pgtype.Numeric{Int: big.NewInt(amount), Exp: 0, Valid: true}
 }
 
-// inTx runs fn inside a db transaction. It commits if fn returns nil and
-// rolls back otherwise.
+// InitTX rusn fn insdie a db transaction, handling it queries bound to that
+// Transaction. It commits when fn returns nil, and rolls back otherwise. if the
+// transaction collided with another, all of it runs again, fn included
+
 func (s *Store) inTx(ctx context.Context, fn func(q *walletdb.Queries) error) error {
-	tx, err := s.pool.Begin(ctx)
+	return postgres.Retry(ctx, func() error {
+		return s.tryTx(ctx, fn)
+	})
+}
+
+// TryTx makes one attempt to run fn insdie a db transaction
+func (s *Store) tryTx(ctx context.Context, fn func(q *walletdb.Queries) error) error {
+	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
 	if err != nil {
 		return fmt.Errorf("begin: %w", err)
 	}

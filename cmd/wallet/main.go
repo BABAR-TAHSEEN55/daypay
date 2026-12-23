@@ -10,10 +10,10 @@ import (
 	"syscall"
 	"time"
 
-	postgres "github.com/BABAR-TAHSEEN55/daypay/internal/platform"
 	"github.com/BABAR-TAHSEEN55/daypay/internal/platform/config"
 	"github.com/BABAR-TAHSEEN55/daypay/internal/platform/httpx"
 	"github.com/BABAR-TAHSEEN55/daypay/internal/platform/logging"
+	postgres "github.com/BABAR-TAHSEEN55/daypay/internal/platform/postgres"
 	"github.com/BABAR-TAHSEEN55/daypay/internal/wallet"
 )
 
