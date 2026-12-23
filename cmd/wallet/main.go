@@ -14,6 +14,7 @@ import (
 	"github.com/BABAR-TAHSEEN55/daypay/internal/platform/config"
 	"github.com/BABAR-TAHSEEN55/daypay/internal/platform/httpx"
 	"github.com/BABAR-TAHSEEN55/daypay/internal/platform/logging"
+	"github.com/BABAR-TAHSEEN55/daypay/internal/wallet"
 )
 
 // Version is stamped
@@ -68,6 +69,9 @@ func main() {
 		httpx.WriteJSON(w, r, http.StatusOK, map[string]string{"status": "ready"})
 	})
 
+	svc := wallet.NewService(wallet.NewStore(pool))
+	wallet.NewHandler(svc).Register(mux)
+	// Creating the service
 	mux.HandleFunc("/", http.NotFound)
 
 	mux.HandleFunc("GET /panic", func(w http.ResponseWriter, r *http.Request) {
