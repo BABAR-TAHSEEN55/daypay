@@ -72,7 +72,7 @@ func main() {
 	svc := wallet.NewService(wallet.NewStore(pool))
 	wallet.NewHandler(svc).Register(mux)
 	// Creating the service
-	mux.HandleFunc("/", http.NotFound)
+	mux.HandleFunc("/", httpx.NotFound)
 
 	mux.HandleFunc("GET /panic", func(w http.ResponseWriter, r *http.Request) {
 		panic("Debug: Something broke")

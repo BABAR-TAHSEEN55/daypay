@@ -106,35 +106,43 @@ func (s *Store) inTx(ctx context.Context, fn func(q *walletdb.Queries) error) er
 // PostTransaction records a transaction and all of its entries atomically:
 // either every entry is stored or none are.
 func (s *Store) PostTransaction(ctx context.Context, nT NewTransaction) (Transaction, error) {
+	var posted Transaction
+
 	if err := nT.validate(); err != nil {
 		return Transaction{}, err
 	}
 
-	var posted Transaction
 	err := s.inTx(ctx, func(q *walletdb.Queries) error {
-		journal, err := q.CreateTransaction(ctx, nT.Description)
-		if err != nil {
-			return fmt.Errorf("insert transaction: %w", err)
-		}
-		posted.Transaction = journal
-
-		for _, p := range nT.Postings {
-			entry, err := q.CreateEntry(ctx, walletdb.CreateEntryParams{
-				TransactionID: journal.ID,
-				AccountID:     p.AccountID,
-				Direction:     p.Direction,
-				Amount:        numeric(p.Amount),
-				Currency:      p.Currency,
-			})
-			if err != nil {
-				return fmt.Errorf("insert entry: %w", err)
-			}
-			posted.Entries = append(posted.Entries, entry)
-		}
-		return nil
+		var err error
+		posted, err = insertTransaction(ctx, q, nT)
+		return err
 	})
 	if err != nil {
 		return Transaction{}, err
+	}
+	return posted, nil
+}
+
+func insertTransaction(ctx context.Context, q *walletdb.Queries, nT NewTransaction) (Transaction, error) {
+
+	journal, err := q.CreateTransaction(ctx, nT.Description)
+	if err != nil {
+		return Transaction{}, fmt.Errorf("insert transaction: %w", err)
+	}
+	posted := Transaction{Transaction: journal}
+
+	for _, p := range nT.Postings {
+		entry, err := q.CreateEntry(ctx, walletdb.CreateEntryParams{
+			TransactionID: journal.ID,
+			AccountID:     p.AccountID,
+			Direction:     p.Direction,
+			Amount:        numeric(p.Amount),
+			Currency:      p.Currency,
+		})
+		if err != nil {
+			return Transaction{}, fmt.Errorf("insert entry: %w", err)
+		}
+		posted.Entries = append(posted.Entries, entry)
 	}
 	return posted, nil
 }

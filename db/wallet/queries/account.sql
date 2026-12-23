@@ -16,3 +16,8 @@ ORDER BY created_at DESC;
 
 -- name: GetAccountBalance :one
 SELECT * FROM account_balances WHERE account_id = $1;
+
+-- name: LockAccount :one
+-- Holds the row until the transaction ends, so only one transfer at a time can
+-- spend from it. NO KEY UPDATE still lets other transfers pay into it.
+SELECT id FROM accounts WHERE id = $1 FOR UPDATE;

@@ -7,6 +7,13 @@ import (
 	"strings"
 )
 
+// RuleError is used when code is stable but business logic breaks
+
+type RuleError struct {
+	Code     string
+	Messages string
+}
+
 // Wrap these to add detail: fmt.Errorf("account %s: %w", id, apperr.ErrNotFound).
 var (
 	// ErrNotFound means the requested resource doesn't exist.
@@ -41,4 +48,11 @@ func (v *ValidationError) Err() error {
 func (v *ValidationError) Error() string {
 	fields := slices.Sorted(maps.Keys(v.Fields))
 	return "invalid input: " + strings.Join(fields, ", ")
+}
+
+func NewRule(code, message string) *RuleError {
+	return &RuleError{Code: code, Messages: message}
+}
+func (rN *RuleError) Error() string {
+	return rN.Messages
 }

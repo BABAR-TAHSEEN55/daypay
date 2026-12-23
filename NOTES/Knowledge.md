@@ -20,3 +20,8 @@ What goes wrong with migrate-on-startup
 - %v - keeps only the copy of the message no origina exists
 - In our system, %w would return proper 400s erros but %v if settlement account fails should not return 404
 - account not found as it is invisible to normal users so it should return the 500
+
+-  Lock both accounts until we commit. Another transfer that touches
+either one waits right here, so the balance belows stsy true.
+Every transfer locks the lower ID First, so two transfers can never 
+never each hold the lock the otheone is waitn for
