@@ -153,10 +153,11 @@ func (s *Service) Deposit(ctx context.Context, walletId uuid.UUID, amount Money)
 }
 
 type Transfer struct {
-	TransactionID uuid.UUID
-	From, To      uuid.UUID
-	Amount        Money
-	CreatedAt     time.Time
+	TransactionID uuid.UUID `json:"transaction_id"`
+	From          uuid.UUID `json:"from"`
+	To            uuid.UUID `json:"to"`
+	Amount        Money     `json:"amount"`
+	CreatedAt     time.Time `json:"created_at"`
 }
 
 func checkAmount(v *apperr.ValidationError, amount int64) {

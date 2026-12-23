@@ -52,6 +52,7 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.Handle("GET /v1/wallets/{id}/balance", httpx.HandlerFunc(h.getBalance))
 	mux.Handle("POST /v1/wallets/{id}/deposits", httpx.HandlerFunc(h.deposit))
 	mux.Handle("GET /v1/wallets/{id}/entries", httpx.HandlerFunc(h.listEntries))
+	mux.Handle("POST /v1/transfers", httpx.HandlerFunc(h.transfer))
 }
 
 func toWallet(a Account) walletResponse {
@@ -172,5 +173,26 @@ func (h *Handler) listEntries(w http.ResponseWriter, r *http.Request) error {
 		}
 	}
 	httpx.WriteJSON(w, r, http.StatusOK, resp)
+	return nil
+}
+
+func (h *Handler) transfer(w http.ResponseWriter, r *http.Request) error {
+	// from and to are wallet IDs.
+	var req struct {
+		From     string `json:"from"`
+		To       string `json:"to"`
+		Amount   int64  `json:"amount"`
+		Currency string `json:"currency"`
+	}
+	if err := httpx.DecodeJSON(w, r, &req); err != nil {
+		return err
+	}
+
+	t, err := h.svc.Transfer(r.Context(), req.From, req.To, Money{Amount: req.Amount, Currency: req.Currency})
+	if err != nil {
+		return err
+	}
+
+	httpx.WriteJSON(w, r, http.StatusCreated, t)
 	return nil
 }
