@@ -25,3 +25,6 @@ What goes wrong with migrate-on-startup
 either one waits right here, so the balance belows stsy true.
 Every transfer locks the lower ID First, so two transfers can never 
 never each hold the lock the otheone is waitn for
+
+- Stimulate the congestion network add a sleep ( this stimuated overloaded proxy or wifi changing to cellular data) and just the transfer as we have 
+jitter enabled by default

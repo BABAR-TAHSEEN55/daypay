@@ -1,6 +1,8 @@
 
 service := env_var_or_default("SERVICE", "wallet")
+service_test := service + "_test"
 db_url := env_var_or_default("DB_URL", "postgres://payments:payments@localhost:5800/" + service + "?sslmode=disable")
+db_test_url := env_var_or_default("WALLET_TEST_DATABASE_URL", "postgres://payments:payments@localhost:5800/" + service_test + "?sslmode=disable")
 migrate := "migrate -path db/" + service + "/migrations -database '" + db_url + "'"
 
 default:
@@ -11,6 +13,9 @@ start-docker:
 
 stop-docker:
     @docker compose down
+
+nuke-docker:
+    @docker compose down -v
 
 stats-docker:
     @docker compose ps
@@ -48,3 +53,11 @@ db-connect:
 
 generate:
     @sqlc generate
+
+# Apply pending migrations to the test database
+migrate-test:
+    @migrate -path db/{{ service }}/migrations -database '{{ db_test_url }}' up
+
+# Run all tests against the test database: just test -race -v
+test *flags: migrate-test
+    @WALLET_TEST_DATABASE_URL="{{ db_test_url }}" go test -count=1 {{ flags }} ./...
